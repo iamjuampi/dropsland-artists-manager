@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dropsland Music Manager — vista previa</title>
+  <style>
+    body { font: 16px/1.5 system-ui, sans-serif; max-width: 42rem; margin: 3rem auto; padding: 0 1rem; color: #21212b; }
+    h1 { line-height: 1.2; }
+    .notice { background: #fff3cd; padding: 1rem; border-radius: .5rem; }
+    label { display: block; margin-top: 1.5rem; font-weight: 650; }
+    input { display: block; margin-top: .5rem; max-width: 100%; }
+    .result { min-height: 1.5em; }
+    button { margin-top: 1rem; padding: .7rem 1rem; }
+  </style>
+</head>
+<body>
+  <h1>Prepará tu canción</h1>
+  <p class="notice"><strong>Vista previa:</strong> los archivos no se suben ni se envían a Too Lost. Esta página todavía no está conectada al agente.</p>
+  <p>Elegí un audio FLAC de hasta 50 MB y una portada PNG de 3000 × 3000 píxeles de hasta 30 MB.</p>
+  <form>
+    <label for="audio">Audio FLAC</label>
+    <input id="audio" type="file" accept=".flac,audio/flac">
+    <p id="audio-result" class="result" aria-live="polite"></p>
+    <label for="cover">Portada PNG</label>
+    <input id="cover" type="file" accept=".png,image/png">
+    <p id="cover-result" class="result" aria-live="polite"></p>
+    <button type="button" disabled>Subida todavía no disponible</button>
+  </form>
+  <p>La revisión del navegador es preliminar. El servidor deberá comprobar los archivos completos antes de aceptarlos.</p>
+  <script type="module">
+    import { checkAudio, checkCover } from "./validation.mjs";
+    for (const [id, check] of [["audio", checkAudio], ["cover", checkCover]]) {
+      const input = document.getElementById(id);
+      const result = document.getElementById(`${id}-result`);
+      input.addEventListener("change", async () => {
+        const selected = input.files[0];
+        if (!selected) { result.textContent = ""; return; }
+        try {
+          const error = await check(selected);
+          if (input.files[0] !== selected) return;
+          result.textContent = error || "Cabecera y tamaño preliminares correctos; falta validar el archivo completo.";
+        } catch {
+          if (input.files[0] === selected) result.textContent = "No se pudo leer el archivo.";
+        }
+      });
+    }
+  </script>
+</body>
+</html>
